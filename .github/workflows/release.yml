@@ -1,0 +1,66 @@
+name: Build & Publish Release Asset
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Release tag (e.g. v2.0.0)'
+        required: true
+        default: 'v2.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm ci || npm install
+
+      - name: Type check
+        run: npm run lint
+
+      - name: Run unit tests
+        run: npx --yes tsx --test src/utils/*.test.ts
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Determine version tag
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ github.event.inputs.tag_name }}"
+          else
+            TAG="${{ github.ref_name }}"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "asset=vyrent-${TAG}-web.zip" >> "$GITHUB_OUTPUT"
+
+      - name: Package downloadable release asset
+        run: |
+          mkdir -p release-bundle
+          cp -r dist package.json server.ts release-bundle/
+          [ -f package-lock.json ] && cp package-lock.json release-bundle/ || true
+          [ -f README.md ] && cp README.md release-bundle/ || true
+          (cd release-bundle && zip -r "../${{ steps.meta.outputs.asset }}" .)
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: VYRENT ${{ steps.meta.outputs.tag }}
+          generate_release_notes: true
+          files: ${{ steps.meta.outputs.asset }}

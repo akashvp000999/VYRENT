@@ -5,7 +5,6 @@ import {
   Brush,
   Copy,
   FileText,
-  GitFork,
   Pin,
   Plus,
   Search,
@@ -36,6 +35,11 @@ import { TabIcon } from '../TabIcon';
 import { ChartEditor } from './ChartEditor';
 import { DrawingPad } from './DrawingPad';
 import { GraphEditor } from './GraphEditor';
+import {
+  ChartPreviewSvg,
+  DiagramPreviewSvg,
+  TextNotePreview,
+} from './TemplatePreview';
 
 interface NotesScreenProps {
   initialSharedUrl?: string | null;
@@ -450,8 +454,8 @@ export function NotesScreen({
             </div>
           )}
 
-          {/* Compact Filter Pills — all 5 fit cleanly on 390px */}
-          <div className="mt-2.5 flex items-center gap-1 overflow-x-auto no-scrollbar">
+        {/* Compact Filter Tabs — clean rounded segmented buttons */}
+          <div className="mt-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
             {filterTabs.map((tab) => {
               const active = kindFilter === tab.id;
               return (
@@ -462,16 +466,16 @@ export function NotesScreen({
                     triggerHaptic('selection', true);
                     setKindFilter(tab.id);
                   }}
-                  className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap border transition active:scale-95 cursor-pointer shrink-0 ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[12px] font-semibold whitespace-nowrap border transition active:scale-95 cursor-pointer shrink-0 ${
                     active
-                      ? 'bg-white text-black border-white'
-                      : 'bg-[#101012] text-[#A1A1AA] border-[#222226] hover:text-white hover:bg-[#19191D]'
+                      ? 'bg-[#3B5BDB] text-white border-[#4C6EF5]'
+                      : 'bg-[#171C28] text-[#9AA4B8] border-[#262E40] hover:text-white hover:bg-[#1F2636]'
                   }`}
                 >
                   <span>{tab.label}</span>
                   <span
-                    className={`text-[9.5px] px-1 rounded-full ${
-                      active ? 'bg-black/15 text-black' : 'bg-[#1F1F24] text-[#8E8E93]'
+                    className={`text-[10.5px] tabular-nums ${
+                      active ? 'text-white/85' : 'text-[#6E7A90]'
                     }`}
                   >
                     {tab.count}
@@ -482,14 +486,14 @@ export function NotesScreen({
           </div>
         </header>
 
-        {/* Quick Create Bar — 3 clean actions (Note, Graphs, Memo) */}
-        <div className="grid grid-cols-3 gap-2 mt-3">
+        {/* Quick Create Bar — 3 clean actions matching dark slate UI */}
+        <div className="grid grid-cols-3 gap-2.5 mt-3">
           <button
             type="button"
             onClick={() => handleCreateNote('text')}
-            className="flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-2xl bg-[#0F0F12] border border-[#24242A] hover:bg-[#18181D] active:scale-[0.97] transition text-[12px] font-semibold text-white cursor-pointer"
+            className="flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-2xl bg-[#171C28] border border-[#262E40] hover:bg-[#1F2636] active:scale-[0.97] transition text-[12px] font-semibold text-white cursor-pointer"
           >
-            <FileText className="w-4 h-4 text-[#D1D1D6]" />
+            <FileText className="w-4 h-4 text-[#CBD5E1]" />
             Note
           </button>
           <button
@@ -499,7 +503,7 @@ export function NotesScreen({
               setVisualPickerTab('charts');
               setVisualPickerOpen(true);
             }}
-            className="flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-2xl bg-[#0F0F12] border border-[#24242A] hover:bg-[#18181D] active:scale-[0.97] transition text-[12px] font-semibold text-white cursor-pointer"
+            className="flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-2xl bg-[#171C28] border border-[#262E40] hover:bg-[#1F2636] active:scale-[0.97] transition text-[12px] font-semibold text-white cursor-pointer"
           >
             <BarChart3 className="w-4 h-4 text-emerald-300" />
             Graphs
@@ -507,14 +511,14 @@ export function NotesScreen({
           <button
             type="button"
             onClick={() => handleCreateNote('drawing')}
-            className="flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-2xl bg-[#0F0F12] border border-[#24242A] hover:bg-[#18181D] active:scale-[0.97] transition text-[12px] font-semibold text-white cursor-pointer"
+            className="flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-2xl bg-[#171C28] border border-[#262E40] hover:bg-[#1F2636] active:scale-[0.97] transition text-[12px] font-semibold text-white cursor-pointer"
           >
             <Brush className="w-4 h-4 text-amber-300" />
             Memo
           </button>
         </div>
 
-        {/* Notes Grid / List */}
+        {/* Notes 2-Column Visual Card Grid (Reference UI) */}
         {displayedNotes.length === 0 ? (
           <div className="py-20 flex flex-col items-center text-center px-6">
             <TabIcon name="notes" className="w-14 h-14 mb-3 opacity-80" />
@@ -528,17 +532,25 @@ export function NotesScreen({
             </p>
           </div>
         ) : (
-          <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="mt-3.5 grid grid-cols-2 gap-3">
             {displayedNotes.map((note) => {
-              const KindIcon =
-                note.kind === 'graph'
-                  ? GitFork
-                  : note.kind === 'chart'
-                  ? BarChart3
-                  : note.kind === 'drawing'
-                  ? Brush
-                  : FileText;
               const pageTotal = note.drawingPages?.length ?? 1;
+              const kindSubtitle =
+                note.kind === 'chart' && note.chart
+                  ? getChartTypeMeta(note.chart.type).label
+                  : note.kind === 'graph' && note.graph
+                  ? note.graph.templateId
+                    ? note.graph.templateId
+                        .split('-')
+                        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+                        .join(' ')
+                    : `${note.graph.nodes.length} nodes`
+                  : note.kind === 'drawing'
+                  ? pageTotal > 1
+                    ? `Memo · ${pageTotal} pages`
+                    : 'Quick Memo'
+                  : note.category || 'Text Note';
+
               return (
                 <article
                   key={note.id}
@@ -546,112 +558,85 @@ export function NotesScreen({
                     triggerHaptic('selection', true);
                     setActiveNoteId(note.id);
                   }}
-                  className="bg-[#0E0E10] border border-[#232328] hover:border-[#35353E] rounded-[20px] p-4 flex flex-col gap-2.5 cursor-pointer active:scale-[0.99] transition"
+                  className="bg-[#1B2232] border border-[#283145] hover:border-[#3D4B68] rounded-[18px] overflow-hidden flex flex-col cursor-pointer active:scale-[0.98] transition"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="w-8 h-8 rounded-xl bg-[#19191E] border border-[#2B2B33] flex items-center justify-center shrink-0">
-                        <KindIcon
-                          className={`w-4 h-4 ${
-                            note.kind === 'graph'
-                              ? 'text-sky-300'
-                              : note.kind === 'chart'
-                              ? 'text-emerald-300'
-                              : note.kind === 'drawing'
-                              ? 'text-amber-300'
-                              : 'text-white'
-                          }`}
-                        />
-                      </span>
-                      <div className="min-w-0">
-                        <h3 className="text-[15px] font-semibold text-white truncate">
-                          {note.title}
-                        </h3>
-                        <p className="text-[11px] text-[#8E8E93]">
-                          {formatRelativeTime(note.updatedAt)}
-                          {note.category ? ` · ${note.category}` : ''}
-                        </p>
-                      </div>
-                    </div>
+                  {/* Visual Preview Top Canvas */}
+                  <div className="relative w-full h-[104px] bg-white overflow-hidden">
+                    {note.kind === 'chart' && note.chart ? (
+                      <ChartPreviewSvg type={note.chart.type} data={note.chart} />
+                    ) : note.kind === 'graph' && note.graph ? (
+                      <DiagramPreviewSvg
+                        templateId={note.graph.templateId}
+                        graph={note.graph}
+                      />
+                    ) : note.kind === 'drawing' ? (
+                      note.drawingDataUrl ? (
+                        <div className="w-full h-full bg-[#090B10] flex items-center justify-center">
+                          <img
+                            src={note.drawingDataUrl}
+                            alt={note.title}
+                            className="w-full h-full object-contain"
+                          />
+                        </div>
+                      ) : (
+                        <div className="w-full h-full bg-[#090B10] flex items-center justify-center">
+                          <Brush className="w-7 h-7 text-amber-300/80" />
+                        </div>
+                      )
+                    ) : (
+                      <TextNotePreview content={note.content} />
+                    )}
                     {(note.pinned || note.aodPinned) && (
-                      <Pin className="w-3.5 h-3.5 text-amber-400 fill-amber-400 shrink-0" />
+                      <span className="absolute top-2 right-2 w-6 h-6 rounded-full bg-black/70 flex items-center justify-center">
+                        <Pin className="w-3 h-3 text-amber-400 fill-amber-400" />
+                      </span>
                     )}
                   </div>
 
-                  {note.kind === 'drawing' && note.drawingDataUrl ? (
-                    <div className="relative w-full h-28 rounded-xl bg-black border border-[#202026] overflow-hidden">
-                      <img
-                        src={note.drawingDataUrl}
-                        alt={note.title}
-                        className="w-full h-full object-contain"
-                      />
-                      {pageTotal > 1 && (
-                        <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-md bg-black/80 border border-white/15 text-[10px] font-semibold text-white">
-                          {pageTotal} pages
-                        </span>
-                      )}
+                  {/* Dark Slate Footer */}
+                  <div className="px-3 pt-2.5 pb-2 flex flex-col flex-1 justify-between gap-1.5">
+                    <div className="min-w-0">
+                      <h3 className="text-[13.5px] font-bold text-white leading-tight truncate">
+                        {note.title}
+                      </h3>
+                      <p className="text-[11px] text-[#9AA4B8] mt-0.5 truncate">
+                        {kindSubtitle} · {formatRelativeTime(note.updatedAt)}
+                      </p>
                     </div>
-                  ) : note.kind === 'chart' && note.chart ? (
-                    <div className="flex flex-wrap items-center gap-1.5 text-[11.5px] text-[#A1A1AA]">
-                      <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-300 border border-emerald-400/20">
-                        {getChartTypeMeta(note.chart.type).shortLabel}
-                      </span>
-                      <span className="px-2 py-0.5 rounded-md bg-[#18181D] border border-[#292931]">
-                        {note.chart.points.length} points
-                      </span>
-                    </div>
-                  ) : note.kind === 'graph' && note.graph ? (
-                    <div className="flex flex-wrap items-center gap-1.5 text-[11.5px] text-[#A1A1AA]">
-                      <span className="px-2 py-0.5 rounded-md bg-[#18181D] border border-[#292931]">
-                        {note.graph.nodes.length} nodes
-                      </span>
-                      <span className="px-2 py-0.5 rounded-md bg-[#18181D] border border-[#292931]">
-                        {note.graph.edges.length} links
-                      </span>
-                      {note.graph.templateId && (
-                        <span className="px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-300 border border-sky-400/20 capitalize">
-                          {note.graph.templateId.replace('-', ' ')}
-                        </span>
-                      )}
-                    </div>
-                  ) : (
-                    <p className="text-[13px] text-[#A1A1AA] line-clamp-3 leading-relaxed">
-                      {note.content.trim() || 'Empty — tap to open'}
-                    </p>
-                  )}
 
-                  <div
-                    className="flex items-center justify-end gap-1 pt-1 border-t border-[#1A1A1F]"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => handleTogglePin(note)}
-                      aria-label={note.pinned ? 'Unpin note' : 'Pin note'}
-                      className="p-1.5 rounded-lg text-[#8E8E93] hover:text-white cursor-pointer"
+                    <div
+                      className="flex items-center justify-end gap-0.5 pt-1 border-t border-[#263044]"
+                      onClick={(e) => e.stopPropagation()}
                     >
-                      <Pin
-                        className={`w-3.5 h-3.5 ${
-                          note.pinned ? 'text-amber-400 fill-amber-400' : ''
-                        }`}
-                      />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDuplicate(note)}
-                      aria-label={`Duplicate ${note.title}`}
-                      className="p-1.5 rounded-lg text-[#8E8E93] hover:text-white cursor-pointer"
-                    >
-                      <Copy className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(note)}
-                      aria-label={`Delete ${note.title}`}
-                      className="p-1.5 rounded-lg text-[#8E8E93] hover:text-[#FF453A] cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => handleTogglePin(note)}
+                        aria-label={note.pinned ? 'Unpin note' : 'Pin note'}
+                        className="p-1.5 rounded-lg text-[#9AA4B8] hover:text-white cursor-pointer"
+                      >
+                        <Pin
+                          className={`w-3.5 h-3.5 ${
+                            note.pinned ? 'text-amber-400 fill-amber-400' : ''
+                          }`}
+                        />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDuplicate(note)}
+                        aria-label={`Duplicate ${note.title}`}
+                        className="p-1.5 rounded-lg text-[#9AA4B8] hover:text-white cursor-pointer"
+                      >
+                        <Copy className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(note)}
+                        aria-label={`Delete ${note.title}`}
+                        className="p-1.5 rounded-lg text-[#9AA4B8] hover:text-[#FF453A] cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
                 </article>
               );
@@ -792,39 +777,47 @@ export function NotesScreen({
             </div>
 
             {visualPickerTab === 'charts' ? (
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 gap-3">
                 {CHART_TYPES.map((ct) => (
                   <button
                     key={ct.type}
                     type="button"
                     onClick={() => handleCreateNote('chart', { chartType: ct.type })}
-                    className="p-3.5 rounded-2xl bg-[#16161A] border border-[#282830] hover:border-emerald-400/50 hover:bg-[#1E1E24] active:scale-[0.97] transition text-left cursor-pointer flex flex-col gap-1.5"
+                    className="rounded-[18px] bg-[#1B2232] border border-[#283145] hover:border-[#4C6EF5] active:scale-[0.97] transition text-left cursor-pointer flex flex-col overflow-hidden"
                   >
-                    <BarChart3 className="w-5 h-5 text-emerald-300" />
-                    <div className="text-[14px] font-semibold text-white">
-                      {ct.label}
+                    <div className="w-full h-[92px] bg-white px-2 pt-2 pb-1 flex items-center justify-center">
+                      <ChartPreviewSvg type={ct.type} />
                     </div>
-                    <div className="text-[11.5px] text-[#8E8E93] leading-snug">
-                      {ct.description}
+                    <div className="px-3 py-2.5 flex flex-col gap-0.5">
+                      <div className="text-[13.5px] font-bold text-white leading-tight truncate">
+                        {ct.label}
+                      </div>
+                      <div className="text-[11px] text-[#9AA4B8] truncate">
+                        {ct.shortLabel} template
+                      </div>
                     </div>
                   </button>
                 ))}
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 gap-3">
                 {GRAPH_TEMPLATES.map((tpl) => (
                   <button
                     key={tpl.id}
                     type="button"
                     onClick={() => handleCreateNote('graph', { templateId: tpl.id })}
-                    className="p-3.5 rounded-2xl bg-[#16161A] border border-[#282830] hover:border-sky-400/50 hover:bg-[#1E1E24] active:scale-[0.97] transition text-left cursor-pointer flex flex-col gap-1.5"
+                    className="rounded-[18px] bg-[#1B2232] border border-[#283145] hover:border-[#4C6EF5] active:scale-[0.97] transition text-left cursor-pointer flex flex-col overflow-hidden"
                   >
-                    <GitFork className="w-5 h-5 text-sky-300" />
-                    <div className="text-[14px] font-semibold text-white">
-                      {tpl.name}
+                    <div className="w-full h-[92px] bg-white px-2 pt-2 pb-1 flex items-center justify-center">
+                      <DiagramPreviewSvg templateId={tpl.id} />
                     </div>
-                    <div className="text-[11.5px] text-[#8E8E93] leading-snug">
-                      {tpl.description}
+                    <div className="px-3 py-2.5 flex flex-col gap-0.5">
+                      <div className="text-[13.5px] font-bold text-white leading-tight truncate">
+                        {tpl.name}
+                      </div>
+                      <div className="text-[11px] text-[#9AA4B8] truncate">
+                        Diagram
+                      </div>
                     </div>
                   </button>
                 ))}

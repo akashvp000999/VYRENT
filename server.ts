@@ -6,7 +6,7 @@ import {
   extractPageMetadataFromHtml,
   isPrivateOrBlockedHostname,
   isPrivateOrBlockedIp,
-} from './src/utils/linkImageExtractor';
+} from './src/utils/linkImageExtractor.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -388,7 +388,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Data Vault server listening on http://localhost:${PORT}`);
+    console.log(`VYRENT server listening on http://localhost:${PORT}`);
   });
 }
 

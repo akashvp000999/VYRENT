@@ -943,16 +943,16 @@ export function LinkVaultScreen({
                     setFilter(tab.id);
                     if (tab.id !== 'categories') setSelectedCategory(null);
                   }}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[12px] font-semibold whitespace-nowrap border transition active:scale-95 cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[12px] font-semibold whitespace-nowrap border transition active:scale-95 cursor-pointer shrink-0 ${
                     active
-                      ? 'bg-white text-black border-white shadow-sm'
-                      : 'bg-[#101012] text-[#A1A1AA] border-[#222226] hover:text-white hover:bg-[#19191D]'
+                      ? 'bg-[#3B5BDB] text-white border-[#4C6EF5]'
+                      : 'bg-[#171C28] text-[#9AA4B8] border-[#262E40] hover:text-white hover:bg-[#1F2636]'
                   }`}
                 >
                   <span>{tab.label}</span>
                   <span
-                    className={`text-[10.5px] px-1.5 rounded-full ${
-                      active ? 'bg-black/15 text-black' : 'bg-[#1F1F24] text-[#8E8E93]'
+                    className={`text-[10.5px] tabular-nums ${
+                      active ? 'text-white/85' : 'text-[#6E7A90]'
                     }`}
                   >
                     {tab.count}
@@ -1033,213 +1033,214 @@ export function LinkVaultScreen({
             )}
           </div>
         ) : (
-          <div className="mt-3 space-y-3">
+          <div className="mt-3.5 grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 gap-3">
             {displayedItems.map((item) => {
               const displayImg = failedImageIds[item.id]
                 ? null
                 : resolveDisplayImage(item);
               const store = detectStoreInfo(item.host || item.url || item.storeName);
               const hasValidUrl = Boolean(item.url && isSafeHttpUrl(item.url));
+              const subtitleParts = [
+                store?.name || item.host || '',
+                item.price || item.category || '',
+              ].filter(Boolean);
 
               return (
                 <article
                   key={item.id}
-                  className={`rounded-[20px] border transition ${
+                  className={`rounded-[18px] border transition flex flex-col overflow-hidden ${
                     item.purchased
-                      ? 'bg-[#09090B] border-[#1D1D22] opacity-75'
-                      : 'bg-[#0E0E10] border-[#232328] hover:border-[#32323A]'
-                  } overflow-hidden`}
+                      ? 'bg-[#121722] border-[#222A3B] opacity-75'
+                      : 'bg-[#1B2232] border-[#283145] hover:border-[#4C6EF5]'
+                  }`}
                 >
-                  <div className="p-3.5 flex items-start gap-3.5">
-                    {/* Thumbnail (tap empty thumbnail to upload image directly) */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (displayImg) {
-                          triggerHaptic('selection', true);
-                          setLightboxItem({ src: displayImg, title: item.name });
-                        } else {
-                          openQuickCardImagePicker(item.id);
-                        }
-                      }}
-                      aria-label={
-                        displayImg
-                          ? `View image for ${item.name}`
-                          : `Upload image for ${item.name}`
+                  {/* Visual Preview Top Canvas (tap empty preview to upload image directly) */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (displayImg) {
+                        triggerHaptic('selection', true);
+                        setLightboxItem({ src: displayImg, title: item.name });
+                      } else {
+                        openQuickCardImagePicker(item.id);
                       }
-                      title={displayImg ? 'View image' : 'Tap to upload image'}
-                      className="relative w-[68px] h-[68px] rounded-2xl bg-[#18181C] border border-[#2A2A32] flex items-center justify-center shrink-0 overflow-hidden cursor-pointer hover:border-[#4A4A55] active:scale-95 transition"
-                    >
-                      {displayImg ? (
-                        <img
-                          src={displayImg}
-                          alt={item.name}
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
-                          onError={() =>
-                            setFailedImageIds((prev) => ({
-                              ...prev,
-                              [item.id]: true,
-                            }))
-                          }
-                          className="w-full h-full object-cover"
-                        />
-                      ) : store ? (
-                        <div className="flex flex-col items-center gap-0.5">
-                          <span className="text-[12px] font-extrabold tracking-wide text-white leading-none">
-                            {store.shortLabel}
-                          </span>
-                          <ImagePlus className="w-3.5 h-3.5 text-[#8E8E93]" />
-                        </div>
-                      ) : item.host ? (
-                        <div className="flex flex-col items-center gap-0.5">
-                          <span className="text-[15px] font-bold text-white uppercase leading-none">
-                            {item.host[0]}
-                          </span>
-                          <ImagePlus className="w-3.5 h-3.5 text-[#8E8E93]" />
-                        </div>
-                      ) : (
-                        <ImagePlus className="w-6 h-6 text-[#8E8E93]" />
-                      )}
-                    </button>
-
-                    {/* Content */}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-start justify-between gap-2">
-                        <h3
-                          className={`text-[15.5px] font-semibold leading-snug line-clamp-2 ${
-                            item.purchased ? 'line-through text-[#A1A1AA]' : 'text-white'
-                          }`}
-                        >
-                          {item.name}
-                        </h3>
-                        {!isWantToBuy && item.pinned && (
-                          <Pin className="w-3.5 h-3.5 text-amber-400 fill-amber-400 shrink-0 mt-1" />
-                        )}
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                        {store && (
-                          <span
-                            className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border ${store.badgeClass}`}
-                          >
-                            {store.name}
-                          </span>
-                        )}
-                        {item.price && (
-                          <span className="text-[11.5px] font-semibold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">
-                            {item.price}
-                          </span>
-                        )}
-                        {item.category && (
-                          <span className="text-[11px] px-2 py-0.5 rounded-md bg-[#1A1A1F] border border-[#2B2B32] text-[#D1D1D6]">
-                            {item.category}
-                          </span>
-                        )}
-                        {!store && item.host && (
-                          <span className="text-[11.5px] text-[#8E8E93] truncate">
-                            {item.host}
-                          </span>
-                        )}
-                      </div>
-
-                      {item.note && (
-                        <p className="text-[12.5px] text-[#A1A1AA] mt-1.5 line-clamp-2">
-                          {item.note}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Unified Action Toolbar */}
-                  <div className="px-3.5 py-2.5 bg-[#0A0A0C] border-t border-[#1A1A1F] flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      {hasValidUrl && (
-                        <a
-                          href={item.url!}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={() => triggerHaptic('light', true)}
-                          aria-label={`${config.openActionTooltip} ${item.name}`}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-black text-[12px] font-semibold hover:bg-[#E5E5EA] active:scale-95 transition whitespace-nowrap"
-                        >
-                          <OpenIcon className="w-3.5 h-3.5 shrink-0" />
-                          {config.openActionTooltip}
-                        </a>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => handleToggleStatus(item)}
-                        aria-label={
-                          isWantToBuy
-                            ? item.purchased
-                              ? 'Mark as not bought'
-                              : 'Mark as bought'
-                            : item.pinned
-                            ? 'Unpin website'
-                            : 'Pin website'
+                    }}
+                    aria-label={
+                      displayImg
+                        ? `View image for ${item.name}`
+                        : `Upload image for ${item.name}`
+                    }
+                    title={displayImg ? 'View image' : 'Tap to upload image'}
+                    className="relative w-full h-[108px] bg-white flex items-center justify-center shrink-0 overflow-hidden cursor-pointer active:opacity-90 transition"
+                  >
+                    {displayImg ? (
+                      <img
+                        src={displayImg}
+                        alt={item.name}
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                        onError={() =>
+                          setFailedImageIds((prev) => ({
+                            ...prev,
+                            [item.id]: true,
+                          }))
                         }
-                        className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[12px] font-medium border active:scale-95 transition cursor-pointer whitespace-nowrap ${
-                          (isWantToBuy ? item.purchased : item.pinned)
-                            ? 'bg-[#26262C] text-white border-[#3F3F48]'
-                            : 'bg-[#141418] text-[#C4C4CC] border-[#26262D] hover:bg-[#1E1E24] hover:text-white'
+                        className="w-full h-full object-cover"
+                      />
+                    ) : store ? (
+                      <div className="flex flex-col items-center justify-center gap-1.5 px-2">
+                        <span className="text-[18px] font-extrabold tracking-tight text-slate-900 leading-none">
+                          {store.shortLabel}
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-slate-500">
+                          <ImagePlus className="w-3.5 h-3.5" />
+                          Add photo
+                        </span>
+                      </div>
+                    ) : item.host ? (
+                      <div className="flex flex-col items-center justify-center gap-1.5 px-2">
+                        <span className="w-10 h-10 rounded-xl bg-slate-100 text-slate-800 text-[18px] font-bold uppercase flex items-center justify-center">
+                          {item.host[0]}
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-slate-500">
+                          <ImagePlus className="w-3.5 h-3.5" />
+                          Add photo
+                        </span>
+                      </div>
+                    ) : (
+                      <div className="flex flex-col items-center gap-1 text-slate-500">
+                        <ImagePlus className="w-6 h-6" />
+                        <span className="text-[10.5px] font-medium">Add photo</span>
+                      </div>
+                    )}
+
+                    {!isWantToBuy && item.pinned && (
+                      <span className="absolute top-2 right-2 w-6 h-6 rounded-full bg-black/70 flex items-center justify-center">
+                        <Pin className="w-3 h-3 text-amber-400 fill-amber-400" />
+                      </span>
+                    )}
+                    {isWantToBuy && item.purchased && (
+                      <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-emerald-600/95 text-[10px] font-bold text-white">
+                        Bought
+                      </span>
+                    )}
+                  </button>
+
+                  {/* Dark Slate Footer */}
+                  <div className="p-2.5 flex flex-col flex-1 justify-between gap-2">
+                    <div className="min-w-0">
+                      <h3
+                        className={`text-[13.5px] font-bold leading-snug line-clamp-2 ${
+                          item.purchased ? 'line-through text-[#9AA4B8]' : 'text-white'
                         }`}
                       >
-                        {isWantToBuy ? (
-                          <>
-                            <Check className="w-3.5 h-3.5" />
-                            <span>{item.purchased ? 'Bought' : 'Done'}</span>
-                          </>
-                        ) : (
-                          <>
-                            <Pin className="w-3.5 h-3.5" />
-                            <span>{item.pinned ? 'Pinned' : 'Pin'}</span>
-                          </>
-                        )}
-                      </button>
+                        {item.name}
+                      </h3>
+                      <p className="text-[11px] text-[#9AA4B8] mt-0.5 truncate tabular-nums">
+                        {subtitleParts.length > 0
+                          ? subtitleParts.join(' · ')
+                          : item.note
+                          ? item.note
+                          : isWantToBuy
+                          ? 'Saved item'
+                          : 'Saved link'}
+                      </p>
                     </div>
 
-                    <div className="flex items-center gap-0.5 shrink-0">
-                      {hasValidUrl && (
-                        <>
+                    {/* Compact 2-row Card Controls */}
+                    <div className="space-y-1.5 pt-1.5 border-t border-[#263044]">
+                      <div className="flex items-center gap-1.5">
+                        {hasValidUrl && (
+                          <a
+                            href={item.url!}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() => triggerHaptic('light', true)}
+                            aria-label={`${config.openActionTooltip} ${item.name}`}
+                            className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg bg-white text-slate-900 text-[11.5px] font-semibold hover:bg-[#E5E5EA] active:scale-95 transition whitespace-nowrap"
+                          >
+                            <OpenIcon className="w-3 h-3 shrink-0" />
+                            <span>{config.openActionTooltip}</span>
+                          </a>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => handleToggleStatus(item)}
+                          aria-label={
+                            isWantToBuy
+                              ? item.purchased
+                                ? 'Mark as not bought'
+                                : 'Mark as bought'
+                              : item.pinned
+                              ? 'Unpin website'
+                              : 'Pin website'
+                          }
+                          className={`${hasValidUrl ? '' : 'flex-1'} inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg text-[11.5px] font-medium border active:scale-95 transition cursor-pointer whitespace-nowrap ${
+                            (isWantToBuy ? item.purchased : item.pinned)
+                              ? 'bg-[#3B5BDB] text-white border-[#4C6EF5]'
+                              : 'bg-[#121722] text-[#CBD5E1] border-[#2C374D] hover:text-white'
+                          }`}
+                        >
+                          {isWantToBuy ? (
+                            <>
+                              <Check className="w-3 h-3" />
+                              <span>{item.purchased ? 'Bought' : 'Done'}</span>
+                            </>
+                          ) : (
+                            <>
+                              <Pin className="w-3 h-3" />
+                              <span>{item.pinned ? 'Pinned' : 'Pin'}</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-0.5">
+                          {hasValidUrl && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => handleCopy(item)}
+                                aria-label={`Copy link for ${item.name}`}
+                                title="Copy link"
+                                className="p-1.5 rounded-lg text-[#9AA4B8] hover:text-white hover:bg-[#242D42] active:scale-90 transition cursor-pointer"
+                              >
+                                <Copy className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleShare(item)}
+                                aria-label={`Share ${item.name}`}
+                                title="Share"
+                                className="p-1.5 rounded-lg text-[#9AA4B8] hover:text-white hover:bg-[#242D42] active:scale-90 transition cursor-pointer"
+                              >
+                                <Share2 className="w-3.5 h-3.5" />
+                              </button>
+                            </>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-0.5">
                           <button
                             type="button"
-                            onClick={() => handleCopy(item)}
-                            aria-label={`Copy link for ${item.name}`}
-                            title="Copy link"
-                            className="p-2 rounded-xl text-[#9CA3AF] hover:text-white hover:bg-[#1B1B20] active:scale-90 transition cursor-pointer"
+                            onClick={() => openAddSheet(item)}
+                            aria-label={`Edit ${item.name}`}
+                            title="Edit"
+                            className="p-1.5 rounded-lg text-[#9AA4B8] hover:text-white hover:bg-[#242D42] active:scale-90 transition cursor-pointer"
                           >
-                            <Copy className="w-4 h-4" />
+                            <Pencil className="w-3.5 h-3.5" />
                           </button>
                           <button
                             type="button"
-                            onClick={() => handleShare(item)}
-                            aria-label={`Share ${item.name}`}
-                            title="Share"
-                            className="p-2 rounded-xl text-[#9CA3AF] hover:text-white hover:bg-[#1B1B20] active:scale-90 transition cursor-pointer"
+                            onClick={() => handleDelete(item.id)}
+                            aria-label={`Delete ${item.name}`}
+                            title="Delete"
+                            className="p-1.5 rounded-lg text-[#9AA4B8] hover:text-[#FF453A] hover:bg-[#2B1A20] active:scale-90 transition cursor-pointer"
                           >
-                            <Share2 className="w-4 h-4" />
+                            <Trash2 className="w-3.5 h-3.5" />
                           </button>
-                        </>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => openAddSheet(item)}
-                        aria-label={`Edit ${item.name}`}
-                        title="Edit"
-                        className="p-2 rounded-xl text-[#9CA3AF] hover:text-white hover:bg-[#1B1B20] active:scale-90 transition cursor-pointer"
-                      >
-                        <Pencil className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(item.id)}
-                        aria-label={`Delete ${item.name}`}
-                        title="Delete"
-                        className="p-2 rounded-xl text-[#9CA3AF] hover:text-[#FF453A] hover:bg-[#1F1212] active:scale-90 transition cursor-pointer"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </article>
