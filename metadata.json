@@ -1,0 +1,6 @@
+{
+  "name": "VYRENT",
+  "description": "Everything stays on your device. Organize people, notes, links, and items you want to buy in local storage.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

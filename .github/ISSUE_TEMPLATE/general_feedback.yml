@@ -1,0 +1,41 @@
+name: General Feedback
+description: Share thoughts, praise, questions, or ideas about Data Vault
+title: "[Feedback]: "
+labels: ["feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        We appreciate your feedback on **Data Vault**! Everything stays on your device, and your input helps guide future updates.
+  - type: dropdown
+    id: topic
+    attributes:
+      label: Feedback topic
+      options:
+        - General thoughts
+        - Design & usability
+        - Privacy & security
+        - Question / Help
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: message
+    attributes:
+      label: Your feedback
+      description: Tell us what you like or what we could improve.
+      placeholder: Write your feedback here...
+    validations:
+      required: true
+  - type: dropdown
+    id: rating
+    attributes:
+      label: Overall experience
+      options:
+        - 5 - Love it
+        - 4 - Great
+        - 3 - Good
+        - 2 - Needs work
+        - 1 - Frustrating
+    validations:
+      required: false
