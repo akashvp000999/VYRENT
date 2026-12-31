@@ -1,0 +1,8 @@
+{
+  "appId": "app.vyrent.vault",
+  "appName": "VYRENT",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}

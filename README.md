@@ -4,7 +4,8 @@
 
 ## Download & Install (Free)
 
-- **GitHub Releases**: Open the **Releases** section on this repository and download the latest `vyrent-v*-web.zip` asset.
+- **Android APK (GitHub Releases)**: Open the **Releases** section on this repository and download **`vyrent-v*.apk`** directly to your phone.
+- **Web Bundle (GitHub Releases)**: Download **`vyrent-v*-web.zip`** from the same release page.
 - **Browser Install**: Open the hosted VYRENT web app in Chrome, Edge, or Safari and select **Install app** / **Add to Home Screen**.
 - **Source Code**: Click **Code → Download ZIP** on GitHub or clone the repository.
 
